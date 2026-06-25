@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import './shared/widgets/side_navigation_bar.dart';
+import './features/map/views/map_view.dart';
+import './features/media/views/media_view.dart';
 
 void main() {
   runApp(const MyApp());
@@ -34,59 +37,18 @@ class _MainDashboard extends State<MainDashboard> {
 
       body: Row(
         children: [
-          Container(
-            width: 90,
-            color: const Color(0xFF1A1A1A),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                IconButton(
-                  icon: Icon(
-                    Icons.map,
-                    size: 36,
-                    color: _selectedIndex == 0 ? Colors.blue : Colors.grey,
-                  ),
-                  onPressed: () => setState(() => _selectedIndex = 0),
-                ),
-
-                IconButton(
-                  icon: Icon(
-                    Icons.music_note,
-                    size: 36,
-                    color: _selectedIndex == 1 ? Colors.blue : Colors.grey,
-                  ),
-                  onPressed: () => setState(() => _selectedIndex = 1),
-                ),
-
-                IconButton(
-                  icon: Icon(
-                    Icons.directions_car,
-                    size: 36,
-                    color: _selectedIndex == 2 ? Colors.blue : Colors.grey,
-                  ),
-                  onPressed: () => setState(() => _selectedIndex = 2),
-                ),
-
-                IconButton(
-                  icon: Icon(
-                    Icons.settings,
-                    size: 36,
-                    color: _selectedIndex == 3 ? Colors.blue : Colors.grey,
-                  ),
-                  onPressed: () => setState(() => _selectedIndex = 3),
-                ),
-              ],
-            ),
+          SideNavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _selectedIndex = index;
+              });
+            },
           ),
           Expanded(
             child: Container(
               color: Colors.black,
-              child: Center(
-                child: Text(
-                  _getAppTitle(_selectedIndex),
-                  style: const TextStyle(color: Colors.white, fontSize: 32),
-                ),
-              ),
+              child: _getAppTitle(_selectedIndex),
             ),
           ),
         ],
@@ -95,17 +57,17 @@ class _MainDashboard extends State<MainDashboard> {
   }
 }
 
-String _getAppTitle(int index) {
+Widget _getAppTitle(int index) {
   switch (index) {
     case 0:
-      return "マップ画面 (準備中)";
+      return MapView();
     case 1:
-      return "マルチメディア画面";
+      return MediaView();
     case 2:
-      return "車両情報画面";
+      return Center(child: Text('コンテンツエリア:車両情報画面'));
     case 3:
-      return "設定画面";
+      return Center(child: Text('コンテンツエリア:設定画面'));
     default:
-      return "";
+      return Center(child: Text('コンテンツエリア:No Selected'));
   }
 }
