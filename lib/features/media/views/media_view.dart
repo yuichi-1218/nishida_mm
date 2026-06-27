@@ -1,39 +1,15 @@
 import "package:flutter/material.dart";
+import "package:nishida_mm/features/media/view_models/media_view_model.dart";
+import "package:provider/provider.dart";
 import "../models/song_model.dart";
 
 class MediaView extends StatelessWidget {
   MediaView({super.key});
 
-  // サンプルデータ（実運用ではViewModelやデータベースから取得します）
-  static const List<SongModel> _dummyPlaylist = [
-    SongModel(
-      id: '1',
-      title: 'Drive into the Future',
-      artist: 'Cyber Cruise',
-      duration: '3:45',
-      albumArtUrl:
-          'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=150',
-    ),
-    SongModel(
-      id: '3',
-      title: 'Hybrid Pulse',
-      artist: 'Eco Engine',
-      duration: '2:58',
-      albumArtUrl:
-          'https://images.unsplash.com/photo-1518770660439-4636190af475?w=150',
-    ),
-    SongModel(
-      id: '4',
-      title: 'Gifu Forest Breeze',
-      artist: 'Local Acoustic',
-      duration: '5:20',
-      albumArtUrl:
-          'https://images.unsplash.com/photo-1448375240586-882707db888b?w=150',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final viewModel = context.watch<MediaViewModel>();
+
     return Scaffold(
       backgroundColor: const Color(0xFF0D1117),
       body: Row(
@@ -41,16 +17,13 @@ class MediaView extends StatelessWidget {
           // 左側：音楽プレイヤーコントロール（画面の45%を使用）
           Expanded(
             flex: 45,
-            child: PlayerConsole(
-              currentSong: _dummyPlaylist[1], // 一旦1曲目を表示
-            ),
-          ),
-
+            child: PlayerConsole(viewModel: viewModel),
+          ), // 一旦1曲目を表示
           // 中央の区切り線
           VerticalDivider(color: const Color(0xFF30363D), width: 1),
 
           // 右側：プレイリスト（残りの55%を使用し、ListView.builderで描画）
-          Expanded(flex: 55, child: PlaylistView(playlist: _dummyPlaylist)),
+          Expanded(flex: 55, child: PlaylistView(viewModel: viewModel)),
         ],
       ),
     );
@@ -58,11 +31,12 @@ class MediaView extends StatelessWidget {
 }
 
 class PlayerConsole extends StatelessWidget {
-  final SongModel currentSong;
-  const PlayerConsole({super.key, required this.currentSong});
+  final MediaViewModel viewModel;
+  const PlayerConsole({super.key, required this.viewModel});
 
   @override
   Widget build(BuildContext context) {
+    final song = viewModel.currentSong; // ViewModelから現在の曲を取得
     // TODO: implement build
     return Padding(
       padding: const EdgeInsets.all(24.0),
@@ -75,14 +49,14 @@ class PlayerConsole extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               color: const Color(0xFF161B22),
               image: DecorationImage(
-                image: NetworkImage(currentSong.albumArtUrl),
+                image: NetworkImage(song.albumArtUrl),
                 fit: BoxFit.cover,
               ),
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            currentSong.title,
+            song.title,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 22,
@@ -91,7 +65,7 @@ class PlayerConsole extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           Text(
-            currentSong.artist,
+            song.artist,
             style: const TextStyle(color: Color(0xFF8B949E), fontSize: 16),
           ),
           const SizedBox(height: 20),
@@ -145,12 +119,12 @@ class PlayerConsole extends StatelessWidget {
 }
 
 class PlaylistView extends StatelessWidget {
-  final List<SongModel> playlist;
-
-  const PlaylistView({super.key, required this.playlist});
+  final MediaViewModel viewModel;
+  const PlaylistView({super.key, required this.viewModel});
 
   @override
   Widget build(BuildContext context) {
+    final playlist = viewModel.playlist;
     // TODO: implement build
     return ListView.builder(
       itemCount: playlist.length,
@@ -183,7 +157,7 @@ class PlaylistView extends StatelessWidget {
             song.duration,
             style: const TextStyle(color: Color(0xFF8B949E)),
           ),
-          onTap: () => (),
+          onTap: () => context.read<MediaViewModel>().selectSong(index),
         );
       },
     );

@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
 import './shared/widgets/side_navigation_bar.dart';
 import './features/map/views/map_view.dart';
 import './features/media/views/media_view.dart';
+import 'features/media/view_models/media_view_model.dart';
+import 'features/vehicle/views/vehicle_view.dart';
+import 'features/settings/views/setting_view.dart';
+import 'features/settings/view_models/settings_view_model.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+  await Hive.openBox('settingsBox');
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => MediaViewModel()),
+        ChangeNotifierProvider(create: (_) => SettingsViewModel()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -64,9 +84,9 @@ Widget _getAppTitle(int index) {
     case 1:
       return MediaView();
     case 2:
-      return Center(child: Text('コンテンツエリア:車両情報画面'));
+      return VehicleView();
     case 3:
-      return Center(child: Text('コンテンツエリア:設定画面'));
+      return SettingsView();
     default:
       return Center(child: Text('コンテンツエリア:No Selected'));
   }
