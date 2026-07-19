@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nishida_mm/features/vehicle/meter_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -9,6 +10,7 @@ import 'features/media/view_models/media_view_model.dart';
 import 'features/vehicle/views/vehicle_view.dart';
 import 'features/settings/views/setting_view.dart';
 import 'features/settings/view_models/settings_view_model.dart';
+import 'features/vehicle/meter_widget.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,7 +86,8 @@ Widget _getAppTitle(int index) {
     case 1:
       return MediaView();
     case 2:
-      return VehicleView();
+      //return VehicleView();
+      return MeterWidget();
     case 3:
       return SettingsView();
     default:
